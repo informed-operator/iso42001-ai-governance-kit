@@ -1,0 +1,65 @@
+name: AI Intake Governance Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "intake/**"
+      - "policy/**"
+      - ".github/workflows/intake_gate.yml"
+  pull_request:
+    paths:
+      - "intake/**"
+      - "policy/**"
+
+jobs:
+  validate-and-evaluate-intake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python for JSON Schema validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install check-jsonschema
+        run: pip install check-jsonschema
+
+      - name: Validate all intake submissions against intake_schema.json
+        run: |
+          check-jsonschema --schemafile intake/intake_schema.json intake/submissions/*.json
+
+      - name: Install Open Policy Agent (OPA)
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+
+      - name: Run OPA policy unit tests
+        run: |
+          opa test policy/ -v
+
+      - name: Evaluate intake submissions and enforce governance gates
+        run: |
+          python - << 'EOF'
+          import glob, json, subprocess, sys
+
+          exit_code = 0
+          for path in sorted(glob.glob("intake/submissions/*.json")):
+              raw = subprocess.check_output(
+                  ["opa", "eval", "-f", "values", "-d", "policy/risk_tiering.rego", "-i", path, "data.ai.governance.intake.decision"],
+                  text=True,
+              )
+              decision = json.loads(raw)[0]
+              print(f"\n=== {path} ===")
+              print(json.dumps(decision, indent=2))
+
+              if decision["risk_tier"] == "PROHIBITED":
+                  print(f"FAIL: {decision['system_name']} triggered a PROHIBITED rule.")
+                  exit_code = 1
+              elif decision["risk_tier"] == "HIGH":
+                  print(f"GATE: {decision['system_name']} classified HIGH RISK -> Steering Committee packet & EHS sign-off required.")
+
+          sys.exit(exit_code)
+          EOF

@@ -1,0 +1,60 @@
+{
+  "registry_schema_version": "1.0",
+  "last_updated_utc": "2026-12-17T13:51:00Z",
+  "systems": [
+    {
+      "system_id": "AIMS-2026-004",
+      "intake_submission_id": "INTAKE-2026-004",
+      "system_name": "SmelterSafe LOTO Copilot",
+      "business_unit": "Primary Metals - Smelting & Rolling Operations",
+      "pilot_site": "Massena Rolling Mill - Line 2",
+      "lifecycle_stage": "pre_pilot",
+      "status": "pending_conditional_approval",
+      "owners": {
+        "business_owner": "Dana Kowalski (Plant EHS & Reliability Manager)",
+        "technical_owner": "Marcus Vance (Lead Industrial Data & AI Engineer)",
+        "oversight_body": "AI Steering Committee",
+        "safety_veto_authority": "Plant EHS Lead"
+      },
+      "risk_classification": {
+        "risk_tier": "HIGH",
+        "derived_by": "policy/risk_tiering.rego",
+        "pilot_gate_status": "REQUIRES_STEERING_COMMITTEE_WITH_CONDITIONS",
+        "eu_ai_act_treatment": "Managed under High-Risk internal controls (physical safety exposure); advisory-only scope documented",
+        "blocking_conditions": [
+          "BLOCKING_CONTROL_GAP: RAG system generating operational instructions lacks deterministic citation verification (citation_verification_enabled=false)."
+        ]
+      },
+      "technical_profile": {
+        "architecture": "in_house_rag",
+        "foundation_model": "Llama-3.3-70B-Instruct (VPC-hosted)",
+        "hosting_boundary": "on_prem_or_vpc_isolated",
+        "autonomy_level": "advisory_only",
+        "citation_verification_enabled": false,
+        "external_data_egress": false
+      },
+      "data_provenance": {
+        "sources": [
+          "EHS LOTO Standard Operating Procedures (SOP-LOTO-001 through SOP-LOTO-312)",
+          "Equipment Energy Isolation Matrix (CMMS export)",
+          "Plant PPE & Arc-Flash Hazard Tables"
+        ],
+        "highest_classification": "restricted_safety_or_regulated",
+        "contains_pii": false,
+        "used_for_model_training": false,
+        "sync_sla_target": "Re-index within 24 hours of approved SOP revision"
+      },
+      "linked_artifacts": {
+        "intake_record": "intake/submissions/loto_copilot_intake.json",
+        "annex_a_gap_assessment": "assessments/iso42001_annex_a_gap.md",
+        "ai_impact_assessment": "assessments/ai_impact_assessment.md",
+        "regulatory_crosswalk": "assessments/eu_ai_act_nist_crosswalk.md",
+        "steering_committee_memo": "governance/steering_committee_memo.md"
+      },
+      "review_cadence": {
+        "next_review_date": "2027-02-15",
+        "monitoring_frequency": "Monthly executive KPI review; bi-weekly EHS near-miss audit during pilot"
+      }
+    }
+  ]
+}

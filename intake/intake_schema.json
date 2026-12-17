@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/ai-intake-v1.json",
+  "title": "AI System Pre-Pilot Intake Form",
+  "description": "Standard intake questionnaire required prior to pilot deployment under the AI Management System (ISO/IEC 42001).",
+  "type": "object",
+  "required": [
+    "submission_id",
+    "submitted_at_utc",
+    "system_name",
+    "business_unit",
+    "business_owner",
+    "technical_owner",
+    "purpose_and_use_case",
+    "deployment_context",
+    "model_architecture",
+    "data_profile",
+    "affected_stakeholders",
+    "autonomy_and_oversight",
+    "risk_indicators"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "submission_id": {
+      "type": "string",
+      "pattern": "^INTAKE-[0-9]{4}-[0-9]{3}$"
+    },
+    "submitted_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "system_name": {
+      "type": "string",
+      "minLength": 3
+    },
+    "business_unit": {
+      "type": "string"
+    },
+    "business_owner": {
+      "type": "object",
+      "required": ["name", "role", "email"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "email": { "type": "string", "format": "email" }
+      }
+    },
+    "technical_owner": {
+      "type": "object",
+      "required": ["name", "role", "email"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "email": { "type": "string", "format": "email" }
+      }
+    },
+    "purpose_and_use_case": {
+      "type": "object",
+      "required": ["summary", "intended_benefits", "out_of_scope_uses"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string", "minLength": 20 },
+        "intended_benefits": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "out_of_scope_uses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+    "deployment_context": {
+      "type": "object",
+      "required": ["environment", "pilot_site", "estimated_user_count", "lifecycle_stage"],
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": ["corporate_office", "engineering_lab", "plant_floor", "customer_facing"]
+        },
+        "pilot_site": { "type": "string" },
+        "estimated_user_count": { "type": "integer", "minimum": 1 },
+        "lifecycle_stage": {
+          "type": "string",
+          "enum": ["concept", "pre_pilot", "pilot", "production"]
+        }
+      }
+    },
+    "model_architecture": {
+      "type": "object",
+      "required": ["build_type", "vendor_or_model_name", "hosting_boundary", "retrieval_augmented"],
+      "additionalProperties": false,
+      "properties": {
+        "build_type": {
+          "type": "string",
+          "enum": ["in_house_fine_tuned", "in_house_rag", "third_party_saas", "third_party_api"]
+        },
+        "vendor_or_model_name": { "type": "string" },
+        "hosting_boundary": {
+          "type": "string",
+          "enum": ["on_prem_or_vpc_isolated", "vendor_managed_single_tenant", "public_multi_tenant_api"]
+        },
+        "retrieval_augmented": { "type": "boolean" },
+        "citation_verification_enabled": { "type": "boolean" }
+      }
+    },
+    "data_profile": {
+      "type": "object",
+      "required": [
+        "data_sources",
+        "highest_data_classification",
+        "contains_pii",
+        "contains_worker_telemetry",
+        "used_for_model_training"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "data_sources": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "highest_data_classification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "restricted_safety_or_regulated"]
+        },
+        "contains_pii": { "type": "boolean" },
+        "contains_worker_telemetry": { "type": "boolean" },
+        "used_for_model_training": { "type": "boolean" }
+      }
+    },
+    "affected_stakeholders": {
+      "type": "object",
+      "required": ["direct_users", "indirectly_affected_groups", "affects_workers_or_employment"],
+      "additionalProperties": false,
+      "properties": {
+        "direct_users": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "indirectly_affected_groups": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "affects_workers_or_employment": { "type": "boolean" }
+      }
+    },
+    "autonomy_and_oversight": {
+      "type": "object",
+      "required": [
+        "autonomy_level",
+        "human_in_the_loop_role",
+        "override_mechanism",
+        "fallback_procedure"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "autonomy_level": {
+          "type": "string",
+          "enum": ["advisory_only", "human_approved_execution", "automated_actuation"]
+        },
+        "human_in_the_loop_role": { "type": "string" },
+        "override_mechanism": { "type": "string" },
+        "fallback_procedure": { "type": "string" }
+      }
+    },
+    "risk_indicators": {
+      "type": "object",
+      "required": [
+        "physical_safety_impact",
+        "generates_operational_instructions",
+        "safety_component_of_machinery",
+        "biometric_or_emotion_recognition",
+        "automated_disciplinary_or_hr_decision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "physical_safety_impact": { "type": "boolean" },
+        "generates_operational_instructions": { "type": "boolean" },
+        "safety_component_of_machinery": { "type": "boolean" },
+        "biometric_or_emotion_recognition": { "type": "boolean" },
+        "automated_disciplinary_or_hr_decision": { "type": "boolean" }
+      }
+    }
+  }
+}

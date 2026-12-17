@@ -1,0 +1,70 @@
+{
+  "submission_id": "INTAKE-2026-005",
+  "submitted_at_utc": "2026-12-16T15:00:00Z",
+  "system_name": "ShiftBrief Handover Summarizer",
+  "business_unit": "Supply Chain & Logistics Planning",
+  "business_owner": {
+    "name": "Elena Rostova",
+    "role": "Regional Logistics Manager",
+    "email": "e.rostova@alleghenylightmetals.example"
+  },
+  "technical_owner": {
+    "name": "Marcus Vance",
+    "role": "Lead Industrial Data & AI Engineer",
+    "email": "m.vance@alleghenylightmetals.example"
+  },
+  "purpose_and_use_case": {
+    "summary": "Summarizes non-safety railcar and outbound truck scheduling notes across logistics coordinators during shift handovers.",
+    "intended_benefits": [
+      "Reduce manual note consolidation time at shift change by ~15 minutes",
+      "Standardize carrier delay bullet points for logistics coordinators"
+    ],
+    "out_of_scope_uses": [
+      "Safety incident reporting or EHS compliance tracking",
+      "Employee performance evaluation or disciplinary tracking",
+      "Automated dispatch or carrier contract execution"
+    ]
+  },
+  "deployment_context": {
+    "environment": "corporate_office",
+    "pilot_site": "Pittsburgh Logistics Hub",
+    "estimated_user_count": 18,
+    "lifecycle_stage": "pre_pilot"
+  },
+  "model_architecture": {
+    "build_type": "in_house_rag",
+    "vendor_or_model_name": "Llama-3.3-70B-Instruct (VPC-hosted)",
+    "hosting_boundary": "on_prem_or_vpc_isolated",
+    "retrieval_augmented": true,
+    "citation_verification_enabled": true
+  },
+  "data_profile": {
+    "data_sources": [
+      "Daily Outbound Logistics Shift Logs (non-PII)"
+    ],
+    "highest_data_classification": "internal",
+    "contains_pii": false,
+    "contains_worker_telemetry": false,
+    "used_for_model_training": false
+  },
+  "affected_stakeholders": {
+    "direct_users": [
+      "Logistics Coordinators"
+    ],
+    "indirectly_affected_groups": [],
+    "affects_workers_or_employment": false
+  },
+  "autonomy_and_oversight": {
+    "autonomy_level": "advisory_only",
+    "human_in_the_loop_role": "Incoming logistics coordinator reviews and edits the draft handover note before posting.",
+    "override_mechanism": "Coordinator can edit or discard the generated summary directly in the handover form.",
+    "fallback_procedure": "Coordinators write standard bullet notes manually if the summarizer is offline."
+  },
+  "risk_indicators": {
+    "physical_safety_impact": false,
+    "generates_operational_instructions": false,
+    "safety_component_of_machinery": false,
+    "biometric_or_emotion_recognition": false,
+    "automated_disciplinary_or_hr_decision": false
+  }
+}
