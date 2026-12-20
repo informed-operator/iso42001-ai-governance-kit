@@ -27,7 +27,8 @@ iso42001-ai-governance-kit/
 │   ├── intake_schema.json             # Draft 2020-12 JSON Schema for pre-pilot AI intake
 │   └── submissions/
 │       ├── loto_copilot_intake.json   # High-risk submission (SmelterSafe LOTO Copilot)
-│       └── shift_summary_intake.json  # Low-risk control submission (proves tiering logic)
+│       ├── shift_summary_intake.json  # Low-risk control submission (proves tiering logic)
+|       └── flightline_to_copilot_intake.json # Another submission to demonstarte the versatility of the engine
 ├── policy/
 │   ├── risk_tiering.rego              # OPA rules: PROHIBITED / HIGH / MEDIUM / LOW + blockers
 │   └── risk_tiering_test.rego         # opa test suite verifying triggers & bypass prevention
