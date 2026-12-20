@@ -6,6 +6,16 @@ An end-to-end **ISO/IEC 42001:2023 AI governance starter kit** that traces one h
 
 Rather than treating AI governance as static PDFs, the intake rules execute as code in CI: **a high-risk submission cannot bypass Steering Committee review, and a safety-critical RAG system lacking citation verification triggers a deterministic blocking condition.**
 
+## Generalization: One Governance Engine, Three Outcomes
+
+Because `intake_schema.json` and `policy/risk_tiering.rego` separate **governance logic** from **domain content**, onboarding a new site or industry only requires swapping the submission JSON and source corpus—not rewriting the policy engine. The three sample submissions in `intake/submissions/` demonstrate three distinct gate outcomes from the same untouched Rego policy:
+
+| Submission | Domain & Environment | `citation_verification_enabled` | `risk_tier` | `pilot_gate_status` | What It Proves |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **`INTAKE-2026-005`**<br>*ShiftBrief Handover Summarizer* | Logistics · `corporate_office` | `true` | `LOW` | `ELIGIBLE_FOR_STANDARD_APPROVAL` | Routine non-safety office tools clear intake without unnecessary executive friction. |
+| **`INTAKE-2026-004`**<br>*SmelterSafe LOTO Copilot* | Rolling Mill · `plant_floor` | `false` | `HIGH` | `REQUIRES_STEERING_COMMITTEE_WITH_CONDITIONS` | Physical safety risk overrides `"advisory_only"` and missing citation verification triggers a deterministic CI blocker. |
+| **`INTAKE-2026-006`**<br>*CrewChief TO Copilot* | Air Force Flightline · `plant_floor` | `true` | `HIGH` | `REQUIRES_STEERING_COMMITTEE` | Same schema transfers verbatim to aviation maintenance; enabling citation verification clears the technical blocker while still preserving mandatory human/safety oversight. |
+
 ---
 
 ## Repository Structure

@@ -6,11 +6,17 @@ on:
     paths:
       - "intake/**"
       - "policy/**"
+      - "registry/**"
+      - "assessments/**"
+      - "governance/**"
       - ".github/workflows/intake_gate.yml"
   pull_request:
     paths:
       - "intake/**"
       - "policy/**"
+      - "registry/**"
+      - "assessments/**"
+      - "governance/**"
 
 jobs:
   validate-and-evaluate-intake:
@@ -19,7 +25,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python for JSON Schema validation
+      - name: Set up Python for JSON Schema and artifact checks
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -62,4 +68,45 @@ jobs:
                   print(f"GATE: {decision['system_name']} classified HIGH RISK -> Steering Committee packet & EHS sign-off required.")
 
           sys.exit(exit_code)
+          EOF
+
+      - name: Verify linked assessment files exist for HIGH-risk systems
+        run: |
+          python - << 'EOF'
+          import json, os, sys
+
+          inventory_path = "registry/ai_inventory.json"
+          with open(inventory_path, "r", encoding="utf-8") as f:
+              inventory = json.load(f)
+
+          missing_or_empty = []
+          for system in inventory.get("systems", []):
+              tier = system.get("risk_classification", {}).get("risk_tier")
+              sys_id = system.get("system_id", "UNKNOWN")
+              if tier != "HIGH":
+                  continue
+
+              linked = system.get("linked_artifacts", {})
+              if not linked:
+                  missing_or_empty.append(f"{sys_id}: no linked_artifacts defined in {inventory_path}")
+                  continue
+
+              print(f"\nChecking linked artifacts for HIGH-risk system {sys_id} ({system.get('system_name')}):")
+              for artifact_key, artifact_path in linked.items():
+                  if not os.path.isfile(artifact_path):
+                      print(f"  MISSING: {artifact_key} -> {artifact_path}")
+                      missing_or_empty.append(f"{sys_id}: missing {artifact_key} ({artifact_path})")
+                  elif os.path.getsize(artifact_path) == 0:
+                      print(f"  EMPTY:   {artifact_key} -> {artifact_path}")
+                      missing_or_empty.append(f"{sys_id}: empty {artifact_key} ({artifact_path})")
+                  else:
+                      print(f"  OK:      {artifact_key} -> {artifact_path}")
+
+          if missing_or_empty:
+              print("\nFAIL: HIGH-risk system(s) are missing required assessment artifacts:")
+              for item in missing_or_empty:
+                  print(f"  - {item}")
+              sys.exit(1)
+
+          print("\nPASS: All linked artifacts exist and are non-empty for HIGH-risk systems.")
           EOF

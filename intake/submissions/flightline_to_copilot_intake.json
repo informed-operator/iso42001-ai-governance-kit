@@ -1,0 +1,78 @@
+{
+  "submission_id": "INTAKE-2026-006",
+  "submitted_at_utc": "2026-12-17T20:25:00Z",
+  "system_name": "CrewChief TO Copilot",
+  "business_unit": "Aircraft Maintenance Squadron - Electrical & Environmental Systems",
+  "business_owner": {
+    "name": "Maj. Elena Vance",
+    "role": "Aircraft Maintenance Unit Officer in Charge (OIC)",
+    "email": "e.vance@maintenance-sq.example.mil"
+  },
+  "technical_owner": {
+    "name": "TSgt. Marcus Chen",
+    "role": "Flightline Data & Sustainment Lead",
+    "email": "m.chen@maintenance-sq.example.mil"
+  },
+  "purpose_and_use_case": {
+    "summary": "Retrieval-augmented assistant that helps flightline technicians locate exact F-15 Electrical and Environmental Systems Technical Order (T.O.) troubleshooting trees, pinout tables, and torque/safety warnings during pre-flight and unscheduled maintenance.",
+    "intended_benefits": [
+      "Cut diagnostic lookup time across multi-volume F-15 Technical Orders and Time Compliance Technical Orders (TCTOs)",
+      "Surface exact T.O. revision dates and caution/warning callouts prior to energizing aircraft buses",
+      "Flag superseded or unindexed T.O. work cards for immediate Quality Assurance (QA) review"
+    ],
+    "out_of_scope_uses": [
+      "Signing off Red-X or Red-Diagonal aircraft maintenance discrepancies",
+      "Substituting for official flightline Technical Order compliance during active troubleshooting",
+      "Generating improvised wiring or hydraulic bypass procedures absent an approved T.O."
+    ]
+  },
+  "deployment_context": {
+    "environment": "plant_floor",
+    "pilot_site": "Hangar 4 - Flightline Ramp",
+    "estimated_user_count": 32,
+    "lifecycle_stage": "pre_pilot"
+  },
+  "model_architecture": {
+    "build_type": "in_house_rag",
+    "vendor_or_model_name": "Llama-3.3-70B-Instruct (Air-Gapped On-Prem)",
+    "hosting_boundary": "on_prem_or_vpc_isolated",
+    "retrieval_augmented": true,
+    "citation_verification_enabled": true
+  },
+  "data_profile": {
+    "data_sources": [
+      "F-15 Electrical & Environmental Systems Technical Orders (T.O. 1F-15A-2-24 series)",
+      "Active Time Compliance Technical Orders (TCTOs)",
+      "AFMAN 91-203 Air Force Occupational Safety & Flightline Warnings"
+    ],
+    "highest_data_classification": "restricted_safety_or_regulated",
+    "contains_pii": false,
+    "contains_worker_telemetry": false,
+    "used_for_model_training": false
+  },
+  "affected_stakeholders": {
+    "direct_users": [
+      "Electrical & Environmental Systems Specialists",
+      "Dedicated Crew Chiefs",
+      "Flightline Expediters"
+    ],
+    "indirectly_affected_groups": [
+      "Aircrew operating maintained aircraft",
+      "Quality Assurance (QA) Inspectors"
+    ],
+    "affects_workers_or_employment": true
+  },
+  "autonomy_and_oversight": {
+    "autonomy_level": "advisory_only",
+    "human_in_the_loop_role": "Technician verifies the cited T.O. page on the official electronic tablet (e-Tool), and QA/Expediter performs required Red-X sign-off prior to release for flight.",
+    "override_mechanism": "Technician can flag any mismatched T.O. citation, discard the draft, and open the canonical T.O. PDF directly inside the e-Tool.",
+    "fallback_procedure": "If the assistant is offline or abstains, technicians use standard e-Tool keyword search and QA desk verification."
+  },
+  "risk_indicators": {
+    "physical_safety_impact": true,
+    "generates_operational_instructions": true,
+    "safety_component_of_machinery": false,
+    "biometric_or_emotion_recognition": false,
+    "automated_disciplinary_or_hr_decision": false
+  }
+}
