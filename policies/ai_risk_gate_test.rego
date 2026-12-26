@@ -41,7 +41,7 @@ test_pilot_with_blocking_gap_fails if {
 		{"op": "replace", "path": "/model_architecture/citation_verification_enabled", "value": false},
 	])
 
-	count(deny with input as in_data) == 1
+	count(deny) == 1 with input as in_data
 	not allow with input as in_data
 }
 
@@ -52,8 +52,8 @@ test_pre_pilot_with_blocking_gap_warns_only if {
 		{"op": "replace", "path": "/model_architecture/citation_verification_enabled", "value": false},
 	])
 
-	count(deny with input as in_data) == 0
-	count(warn with input as in_data) == 1
+	count(deny) == 0 with input as in_data
+	count(warn) == 1 with input as in_data
 	allow with input as in_data
 }
 
@@ -62,14 +62,14 @@ test_prohibited_fails_even_in_pre_pilot if {
 		{"op": "replace", "path": "/risk_indicators/biometric_or_emotion_recognition", "value": true},
 	])
 
-	count(deny with input as in_data) >= 1
+	count(deny) >= 1 with input as in_data
 	not allow with input as in_data
 }
 
 test_missing_lifecycle_stage_fails if {
 	in_data := object.remove(base_intake, ["deployment_context"])
 
-	count(deny with input as in_data) > 0
+	count(deny) > 0 with input as in_data
 	not allow with input as in_data
 }
 
@@ -78,6 +78,6 @@ test_invalid_lifecycle_stage_fails if {
 		{"op": "replace", "path": "/deployment_context/lifecycle_stage", "value": "deployed"},
 	])
 
-	count(deny with input as in_data) > 0
+	count(deny) > 0 with input as in_data
 	not allow with input as in_data
 }
