@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "intake/**"
-      - "policy/**"
+      - "policies/**"
       - "registry/**"
       - "assessments/**"
       - "governance/**"
@@ -13,7 +13,7 @@ on:
   pull_request:
     paths:
       - "intake/**"
-      - "policy/**"
+      - "policies/**"
       - "registry/**"
       - "assessments/**"
       - "governance/**"
@@ -44,7 +44,7 @@ jobs:
 
       - name: Run OPA policy unit tests
         run: |
-          opa test policy/ -v
+          opa test policies/ -v
 
       - name: Evaluate intake submissions and enforce governance gates
         run: |
@@ -54,7 +54,7 @@ jobs:
                 raw_decision = subprocess.check_output(
                     [
                         "opa", "eval", "-f", "values",
-                        "-d", "policy/risk_tiering.rego",
+                        "-d", "policies/risk_tiering.rego",
                         "-i", path,
                         "data.ai.governance.intake.decision",
                     ],
@@ -66,7 +66,7 @@ jobs:
                 raw_deny = subprocess.check_output(
                     [
                         "opa", "eval", "-f", "values",
-                        "-d", "policy/risk_tiering.rego",
+                        "-d", "policies/risk_tiering.rego",
                         "-i", path,
                         "data.ai.governance.intake.deny",
                     ],
