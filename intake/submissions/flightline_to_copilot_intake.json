@@ -3,6 +3,7 @@
   "submitted_at_utc": "2026-12-17T20:25:00Z",
   "system_name": "CrewChief TO Copilot",
   "business_unit": "Aircraft Maintenance Squadron - Electrical & Environmental Systems",
+  "lifecycle_stage": "pre_pilot",
   "business_owner": {
     "name": "Maj. Elena Vance",
     "role": "Aircraft Maintenance Unit Officer in Charge (OIC)",

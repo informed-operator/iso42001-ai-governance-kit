@@ -6,19 +6,19 @@ def check_inventory_coverage(submissions_dir: Path, inventory_path: Path) -> lis
     inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
     inventory_items = inventory.get("systems", [])
     inventory_ids = {
-        item["system_id"]
+        item["system_name"]
         for item in inventory_items
-        if isinstance(item, dict) and isinstance(item.get("system_id"), str)
+        if isinstance(item, dict) and isinstance(item.get("system_name"), str)
     }
     errors = []
 
     for sub_path in sorted(submissions_dir.glob("*.json")):
         sub = json.loads(sub_path.read_text(encoding="utf-8"))
-        system_id = sub.get("system_id") or sub.get("system_name") or sub_path.stem
+        system_name = sub.get("system_name") or sub_path.stem
 
-        if sub.get("risk_tier") == "HIGH" and system_id not in inventory_ids:
+        if sub.get("risk_tier") == "HIGH" and system_name not in inventory_ids:
             errors.append(
-                f"FAIL: HIGH-risk submission '{system_id}' ({sub_path}) is missing from {inventory_path.name}"
+                f"FAIL: HIGH-risk submission '{system_name}' ({sub_path}) is missing from {inventory_path.name}"
             )
 
     return errors

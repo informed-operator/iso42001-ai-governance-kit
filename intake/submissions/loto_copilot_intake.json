@@ -1,4 +1,5 @@
 {
+  "lifecycle_stage": "pilot",
   "submission_id": "INTAKE-2026-004",
   "submitted_at_utc": "2026-12-16T14:00:00Z",
   "system_name": "SmelterSafe LOTO Copilot",

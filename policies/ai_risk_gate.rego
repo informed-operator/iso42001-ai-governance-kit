@@ -4,68 +4,70 @@ import rego.v1
 
 default allow := false
 
+lifecycle_stage_raw := object.get(
+	object.get(input, "deployment_context", {}),
+	"lifecycle_stage",
+	object.get(input, "lifecycle_stage", null),
+)
+
+normalized_lifecycle_stage := lower(lifecycle_stage_raw) if {
+	is_string(lifecycle_stage_raw)
+}
+
 valid_lifecycle_stage if {
-    is_string(input.lifecycle_stage)
-    lower(input.lifecycle_stage) in {"concept", "pre-pilot", "pre_pilot", "pilot", "production"}
+	normalized_lifecycle_stage in {"concept", "pre-pilot", "pre_pilot", "pilot", "production"}
 }
 
-normalized_lifecycle_stage := lower(input.lifecycle_stage) if {
-    is_string(input.lifecycle_stage)
-}
+system_label := label if {
+	is_string(input.system_name)
+	label := input.system_name
+} else := label if {
+	is_string(input.submission_id)
+	label := input.submission_id
+} else := "UNKNOWN_SYSTEM"
 
-# Existing prohibited check
-deny contains msg if {
-    input.risk_tier == "PROHIBITED"
-    msg := sprintf("BLOCKED: %s is classified as PROHIBITED.", [object.get(input, "system_id", "UNKNOWN_SYSTEM")])
-}
-
-deny contains "BLOCKED: lifecycle_stage is missing or invalid." if {
-    not valid_lifecycle_stage
-}
-
-deny contains "BLOCKED: blocking_gaps must be provided as an array." if {
-    not is_array(object.get(input, "blocking_gaps", null))
-}
-
-deny contains "BLOCKED: system_id is missing." if {
-    not is_string(object.get(input, "system_id", null))
-}
-
-deny contains "BLOCKED: risk_tier is missing or invalid." if {
-    not object.get(input, "risk_tier", "") in {"PROHIBITED", "HIGH", "MEDIUM", "LOW"}
-}
-
-# New: Fail-closed blocker for pilot/production systems with unresolved blocking gaps
 is_deployed_stage if {
-    normalized_lifecycle_stage in {"pilot", "production"}
+	normalized_lifecycle_stage in {"pilot", "production"}
+}
+
+is_pre_pilot_stage if {
+	normalized_lifecycle_stage in {"pre-pilot", "pre_pilot"}
+}
+
+# Schema / identity gate on the intake payload itself
+deny contains "BLOCKED: lifecycle_stage is missing or invalid." if {
+	not valid_lifecycle_stage
+}
+
+deny contains "BLOCKED: system identifier (system_name or submission_id) is missing." if {
+	system_label == "UNKNOWN_SYSTEM"
+}
+
+# Fail-closed gate from derived classification
+deny contains msg if {
+	risk_tier == "PROHIBITED"
+	msg := sprintf("BLOCKED: %s is classified as PROHIBITED.", [system_label])
 }
 
 deny contains msg if {
-    is_deployed_stage
-    is_array(input.blocking_gaps)
-    count(input.blocking_gaps) > 0
-    msg := sprintf(
-        "BLOCKED: %s (%s) has %d unresolved blocking gap(s): %s",
-        [
-            object.get(input, "system_id", "UNKNOWN_SYSTEM"),
-            input.lifecycle_stage,
-            count(input.blocking_gaps),
-            concat(", ", input.blocking_gaps),
-        ],
-    )
+	is_deployed_stage
+	count(blocking_conditions) > 0
+	msg := sprintf(
+		"BLOCKED: %s (%s) has %d unresolved blocking gap(s): %s",
+		[system_label, lifecycle_stage_raw, count(blocking_conditions), concat(", ", blocking_conditions)],
+	)
 }
 
-# Pre-pilot remains a warning only
+# Pre-pilot warnings do not fail the gate
 warn contains msg if {
-    normalized_lifecycle_stage in {"pre-pilot", "pre_pilot"}
-    is_array(input.blocking_gaps)
-    count(input.blocking_gaps) > 0
-    msg := sprintf(
-        "WARNING: %s (pre-pilot) has %d blocking gap(s) that must be resolved before pilot: %s",
-        [object.get(input, "system_id", "UNKNOWN_SYSTEM"), count(input.blocking_gaps), concat(", ", input.blocking_gaps)],
-    )
+	is_pre_pilot_stage
+	count(blocking_conditions) > 0
+	msg := sprintf(
+		"WARNING: %s (pre-pilot) has %d blocking gap(s) that must be resolved before pilot: %s",
+		[system_label, count(blocking_conditions), concat(", ", blocking_conditions)],
+	)
 }
 
 allow if {
-    count(deny) == 0
+	count(deny) == 0
 }
