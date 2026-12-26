@@ -56,29 +56,33 @@ jobs:
 
           exit_code = 0
           for path in sorted(glob.glob("intake/submissions/*.json")):
-              # 1. Existing decision eval
-              raw_decision = subprocess.check_output(
+              raw = subprocess.check_output(
                   [
                       "opa", "eval", "-f", "values",
-                      "-d", "policies/risk_tiering.rego",
+                      "-d", "policies/",
                       "-i", path,
                       "data.ai.governance.intake.decision",
                   ],
                   text=True,
-              )
-              decision = json.loads(raw_decision)[0]
+              ).strip()
 
-              # 2. Combined deny eval (fails closed on PROHIBITED + pilot/prod blocking gaps)
-              raw_deny = subprocess.check_output(
-                  [
-                      "opa", "eval", "-f", "values",
-                      "-d", "policies/risk_tiering.rego",
-                      "-i", path,
-                      "data.ai.governance.intake.deny",
-                  ],
-                  text=True,
-              )
-              denies = json.loads(raw_deny)[0] if json.loads(raw_deny) else []
+              if not raw:
+                raise RuntimeError(f"OPA returned empty output for {path}")
+
+              parsed = json.loads(raw)
+              if not parsed or not isinstance(parsed[0], dict):
+                raise RuntimeError(f"Unexpected OPA result structure for {path}: {parsed!r}")
+              
+              pkg = parsed[0] if parsed else {}
+
+              # Blow up loudly if the expected policy contract changed or vanished
+              if "decision" not in pkg or "deny" not in pkg:
+                raise KeyError(
+                    f"Policy contract mismatch for {path}: expected 'decision' and 'deny', got {sorted(pkg.keys())}"
+                )
+
+              decision = pkg.get("decision")
+              denies = pkg.get("deny")
 
               print(f"\n=== {path} ===")
               print(json.dumps(decision, indent=2))

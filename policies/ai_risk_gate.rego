@@ -1,4 +1,4 @@
-package ai.governance
+package ai.governance.intake
 
 import rego.v1
 
