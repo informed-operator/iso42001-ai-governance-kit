@@ -55,6 +55,26 @@
         "next_review_date": "2027-02-15",
         "monitoring_frequency": "Monthly executive KPI review; bi-weekly EHS near-miss audit during pilot"
       }
+    },
+    {
+      "system_id": "CrewChief1",
+      "name": "CrewChief Field Dispatch Assistant",
+      "risk_tier": "HIGH",
+      "lifecycle_stage": "pre-pilot",
+      "owner": "Operations Engineering",
+      "intended_use": "Drafts shift handoff summaries and flags maintenance tickets from field technician logs.",
+      "assessments": {
+        "impact_assessment": {
+          "status": "completed",
+          "safety_impact": "Moderate — incorrect ticket prioritization could delay preventive maintenance.",
+          "human_oversight": "Shift supervisor must approve all dispatch recommendations before assignment."
+        },
+        "annex_a_controls": {
+          "A.6.2.6_data_provenance": "met",
+          "A.8.2_human_oversight": "met",
+          "A.9.3_incident_reporting": "in_progress"
+        }
+      }
     }
   ]
 }

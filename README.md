@@ -42,3 +42,45 @@ iso42001-ai-governance-kit/
 │   └── steering_committee_memo.md     # 1-page memo -> APPROVE WITH CONDITIONS + 3 KPIs
 └── .github/workflows/
     └── intake_gate.yml                # Validates JSON schemas, runs opa test & opa eval
+```
+
+## How to Run
+
+### Prerequisites
+- Python 3.10+
+- [OPA CLI](https://www.openpolicyagent.org/docs/latest/#running-opa) (`opa` on your `PATH`)
+
+### Local Checks
+```bash
+# 1. Run OPA policy unit tests (including pilot/production blocker + pre-pilot warning)
+opa test policies/ -v
+
+# 2. Verify all HIGH-risk submissions exist in ai_inventory.json
+python scripts/check_assessments.py
+
+# 3. Evaluate an intake submission against the risk gate
+opa eval -i intake/submissions/loto_copilot_intake.json -d policies/ "data.ai.governance" --format pretty
+```
+
+## Sample Output
+
+**`pilot` with unresolved blocking gap (fails CI):**
+```text
+BLOCKED: LOTO-Copilot (pilot) has 1 unresolved blocking gap(s): missing_citation_verification
+```
+
+**`pre-pilot` with unresolved blocking gap (warns, allows CI to pass):**
+```text
+WARNING: LOTO-Copilot (pre-pilot) has 1 blocking gap(s) that must be resolved before pilot: missing_citation_verification
+```
+
+**`check_assessments.py` (with `CrewChief` missing vs. added):**
+```text
+FAIL: HIGH-risk submission 'CrewChief' is missing from ai_inventory.json
+OK: All HIGH-risk submissions are tracked in ai_inventory.json.
+```
+
+## What I'd Do Next
+- **Enforce schema validation** on `intake/*.json` and `ai_inventory.json` using JSON Schema in CI so malformed `lifecycle_stage` or missing `assessments` fields fail before Rego evaluation.
+- **Map Annex A controls directly to Rego rules** so individual control gaps (e.g., `A.9.3_incident_reporting`) automatically populate `blocking_gaps` instead of relying on manual flags.
+- **Connect to a ticketing/approval webhook** so `BLOCKED` CI runs automatically open a governance review ticket with the Steering Committee memo attached.
