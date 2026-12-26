@@ -61,7 +61,7 @@ jobs:
                       "opa", "eval", "-f", "values",
                       "-d", "policies/",
                       "-i", path,
-                      "data.ai.governance.intake.decision",
+                      "data.ai.governance.intake",
                   ],
                   text=True,
               ).strip()
