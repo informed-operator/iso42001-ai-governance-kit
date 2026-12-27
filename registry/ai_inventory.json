@@ -4,7 +4,7 @@
   "systems": [
     {
       "system_id": "AIMS-2026-004",
-      "intake_submission_id": "INTAKE-2026-004",
+      "submission_id": "INTAKE-2026-004",
       "system_name": "SmelterSafe LOTO Copilot",
       "business_unit": "Primary Metals - Smelting & Rolling Operations",
       "pilot_site": "Massena Rolling Mill - Line 2",
@@ -57,8 +57,9 @@
       }
     },
     {
-      "system_id": "CrewChief1",
-      "name": "CrewChief Field Dispatch Assistant",
+      "system_id": "CrewChief",
+      "system_name": "CrewChief Field Dispatch Assistant",
+      "submission_id": "INTAKE-2026-006",
       "risk_tier": "HIGH",
       "lifecycle_stage": "pre-pilot",
       "owner": "Operations Engineering",
