@@ -55,11 +55,11 @@ iso42001-ai-governance-kit/
 # 1. Run OPA policy unit tests (including pilot/production blocker + pre-pilot warning)
 opa test policies/ -v
 
-# 2. Verify all HIGH-risk submissions exist in ai_inventory.json
-python scripts/check_assessments.py
+# 2. Evaluate all intake submissions through the fail-closed OPA gate and write decisions
+python scripts/evaluate_intake.py
 
-# 3. Evaluate an intake submission against the risk gate
-opa eval -i intake/submissions/loto_copilot_intake.json -d policies/ "data.ai.governance" --format pretty
+# 3. Verify all HIGH-risk submissions (by submission_id) exist in ai_inventory.json
+python scripts/check_assessments.py
 ```
 
 ## Sample Output
