@@ -29,13 +29,24 @@ iso42001-ai-governance-kit/
 │       ├── loto_copilot_intake.json   # High-risk submission (SmelterSafe LOTO Copilot)
 │       ├── shift_summary_intake.json  # Low-risk control submission (proves tiering logic)
 |       └── flightline_to_copilot_intake.json # Another submission to demonstarte the versatility of the engine
-├── policy/
+├── policies/
 │   ├── risk_tiering.rego              # OPA rules: PROHIBITED / HIGH / MEDIUM / LOW + blockers
 │   └── risk_tiering_test.rego         # opa test suite verifying triggers & bypass prevention
+|   └── ai_risk_gate.rego              # OPA rules: if submission is in pilot or production, blocking conditions must be resolved
+│   ├── ai_risk_gate_test.rego         # opa test suite verifying the above
 ├── registry/
 │   └── ai_inventory.json              # Canonical AI system registry entry (AIMS-2026-004)
 ├── assessments/
-│   ├── iso42001_annex_a_gap.md        # Clause-by-clause Annex A.2–A.10 gap assessment
+│   ├── iso42001_annex_a_gap.md        # ISO/IEC 42001 Annex A gap assessment covering nine Annex A control areas
+|                                      A.2 — Policies Related to AI
+|                                      A.3 — Internal Organization
+|                                      A.4 — Resources for AI Systems
+|                                      A.5 — Assessing Impacts of AI Systems
+|                                      A.6 — AI System Life Cycle
+|                                      A.7 — Data for AI Systems
+|                                      A.8 — Information for Interested Parties
+|                                      A.9 — Use of AI Systems
+|____                                  A.10 — Third-Party & Customer Relationships
 │   ├── ai_impact_assessment.md        # Failure mode, safety, and workforce impact analysis
 │   └── eu_ai_act_nist_crosswalk.md    # EU AI Act classification + NIST AI RMF 1.0 mapping
 ├── governance/

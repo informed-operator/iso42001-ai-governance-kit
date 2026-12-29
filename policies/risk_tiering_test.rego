@@ -103,3 +103,13 @@ test_emotion_recognition_is_prohibited if {
 	res.risk_tier == "PROHIBITED"
 	res.pilot_gate_status == "REJECTED"
 }
+
+test_worker_telemetry_escalates_to_medium_risk if {
+	telemetry := json.patch(base_low_risk, [
+		{"op": "replace", "path": "/data_profile/contains_worker_telemetry", "value": true},
+	])
+
+	res := intake.decision with input as telemetry
+	res.risk_tier == "MEDIUM"
+	res.pilot_gate_status == "ELIGIBLE_FOR_STANDARD_APPROVAL"
+}

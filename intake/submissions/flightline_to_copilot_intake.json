@@ -14,9 +14,9 @@
     "email": "m.chen@maintenance-sq.example.mil"
   },
   "purpose_and_use_case": {
-    "summary": "Retrieval-augmented assistant that helps flightline technicians locate exact F-15 Electrical and Environmental Systems Technical Order (T.O.) troubleshooting trees, pinout tables, and torque/safety warnings during pre-flight and unscheduled maintenance.",
+    "summary": "Retrieval-augmented assistant that helps flightline technicians locate exact F-57 Systems Technical Order (T.O.) troubleshooting trees, pinout tables, and torque/safety warnings during pre-flight and unscheduled maintenance.",
     "intended_benefits": [
-      "Cut diagnostic lookup time across multi-volume F-15 Technical Orders and Time Compliance Technical Orders (TCTOs)",
+      "Cut diagnostic lookup time across multi-volume F-57 Technical Orders and Time Compliance Technical Orders (TCTOs)",
       "Surface exact T.O. revision dates and caution/warning callouts prior to energizing aircraft buses",
       "Flag superseded or unindexed T.O. work cards for immediate Quality Assurance (QA) review"
     ],
@@ -41,9 +41,9 @@
   },
   "data_profile": {
     "data_sources": [
-      "F-15 Electrical & Environmental Systems Technical Orders (T.O. 1F-15A-2-24 series)",
+      "F-57 Systems Technical Orders (T.O. 00-EXAMPLE-999-01 (fictional))",
       "Active Time Compliance Technical Orders (TCTOs)",
-      "AFMAN 91-203 Air Force Occupational Safety & Flightline Warnings"
+      "AFMAN 99-999 Air Force SafetyWarnings"
     ],
     "highest_data_classification": "restricted_safety_or_regulated",
     "contains_pii": false,

@@ -7,7 +7,7 @@ import rego.v1
 # ---------------------------------------------------------------------------
 prohibited_reasons contains msg if {
 	input.risk_indicators.biometric_or_emotion_recognition == true
-	msg := "PROHIBITED_TRIGGER: Workplace biometric or emotion recognition is prohibited under organizational AI policy and EU AI Act Art. 5."
+	msg := "PROHIBITED_TRIGGER: Workplace biometric or emotion recognition is prohibited under organizational AI policy (stricter than EU AI Act Art. 5, which bans workplace emotion recognition subject to medical/safety exceptions and prohibits only specific biometric uses)."
 }
 
 # ---------------------------------------------------------------------------
@@ -64,6 +64,11 @@ medium_risk_reasons contains msg if {
 medium_risk_reasons contains msg if {
 	input.model_architecture.hosting_boundary == "public_multi_tenant_api"
 	msg := "MEDIUM_RISK_TRIGGER: Uses external multi-tenant model API."
+}
+
+medium_risk_reasons contains msg if {
+	input.data_profile.contains_worker_telemetry == true
+	msg := "MEDIUM_RISK_TRIGGER: System processes worker telemetry data."
 }
 
 # ---------------------------------------------------------------------------
