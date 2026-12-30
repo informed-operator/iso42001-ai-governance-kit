@@ -85,13 +85,15 @@ BLOCKED: LOTO-Copilot (pilot) has 1 unresolved blocking gap(s): missing_citation
 WARNING: LOTO-Copilot (pre-pilot) has 1 blocking gap(s) that must be resolved before pilot: missing_citation_verification
 ```
 
-**`check_assessments.py` (with `CrewChief` missing vs. added):**
+**`check_assessments.py` (with `CrewChief` and `SmelterSafe` missing vs. added):**
 ```text
-FAIL: HIGH-risk submission 'CrewChief' is missing from ai_inventory.json
-OK: All HIGH-risk submissions are tracked in ai_inventory.json.
+FAIL: HIGH-risk submission 'INTAKE-2026-006' (CrewChief TO Copilot) has no linked assessment files in ai_inventory.json
+FAIL: HIGH-risk submission 'INTAKE-2026-004' (SmelterSafe LOTO Copilot) has no linked assessment files in ai_inventory.json
+```
+```text
+OK: All HIGH-risk decisions in out\decisions.json are tracked in registry\ai_inventory.json.
 ```
 
 ## What I'd Do Next
-- **Enforce schema validation** on `intake/*.json` and `ai_inventory.json` using JSON Schema in CI so malformed `lifecycle_stage` or missing `assessments` fields fail before Rego evaluation.
 - **Map Annex A controls directly to Rego rules** so individual control gaps (e.g., `A.9.3_incident_reporting`) automatically populate `blocking_gaps` instead of relying on manual flags.
 - **Connect to a ticketing/approval webhook** so `BLOCKED` CI runs automatically open a governance review ticket with the Steering Committee memo attached.

@@ -3,24 +3,46 @@ import json
 import sys
 from pathlib import Path
 
-
-def _extract_inventory_ids(inventory_data: object) -> set[str]:
+def _index_inventory_by_submission_id(inventory_data: object) -> dict[str, dict]:
     if isinstance(inventory_data, list):
         items = inventory_data
     elif isinstance(inventory_data, dict):
         items = inventory_data.get("systems", [])
     else:
-        raise RuntimeError(f"Unexpected ai_inventory.json structure: {type(inventory_data).__name__}")
+        raise RuntimeError(
+            f"Unexpected ai_inventory.json structure: {type(inventory_data).__name__}"
+        )
 
-    ids: set[str] = set()
+    by_id: dict[str, dict] = {}
     for item in items:
         if not isinstance(item, dict):
             continue
-        for key in ("system_id", "submission_id", "system_name", "id"):
-            val = item.get(key)
-            if isinstance(val, str) and val:
-                ids.add(val)
-    return ids
+        sub_id = item.get("submission_id")
+        if isinstance(sub_id, str) and sub_id:
+            by_id[sub_id] = item
+    return by_id
+
+
+def _extract_linked_files(item: dict) -> list[str]:
+    linked: list[str] = []
+
+    for key in ("linked_artifacts", "linked_assessments", "assessment_files", "evidence_files"):
+        val = item.get(key)
+        if isinstance(val, list):
+            linked.extend(str(p) for p in val if p)
+        elif isinstance(val, dict):
+            linked.extend(str(p) for p in val.values() if p)
+
+    assessments = item.get("assessments")
+    if isinstance(assessments, dict):
+        for section in assessments.values():
+            if isinstance(section, dict):
+                for key in ("file", "path", "document"):
+                    val = section.get(key)
+                    if isinstance(val, str) and val:
+                        linked.append(val)
+
+    return linked
 
 
 def check_inventory_coverage(decisions_path: Path, inventory_path: Path) -> list[str]:
@@ -34,7 +56,7 @@ def check_inventory_coverage(decisions_path: Path, inventory_path: Path) -> list
         raise RuntimeError(f"Expected a JSON array in {decisions_path}")
 
     inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
-    inventory_ids = _extract_inventory_ids(inventory)
+    inventory_by_id = _index_inventory_by_submission_id(inventory)
 
     errors: list[str] = []
     for entry in decisions:
@@ -42,19 +64,37 @@ def check_inventory_coverage(decisions_path: Path, inventory_path: Path) -> list
             continue
 
         submission_id = entry.get("submission_id")
-        system_name = entry.get("system_name")
+        system_name = entry.get("system_name", "<unknown>")
         source_file = entry.get("source_file", "<unknown>")
 
-        matched = (
-            (isinstance(submission_id, str) and submission_id in inventory_ids)
-            or (isinstance(system_name, str) and system_name in inventory_ids)
-        )
-        if not matched:
-            label = system_name or submission_id or source_file
+        if not isinstance(submission_id, str) or not submission_id:
             errors.append(
-                f"FAIL: HIGH-risk submission '{label}' (submission_id={submission_id!r}, source={source_file}) "
+                f"FAIL: HIGH-risk decision from {source_file} is missing submission_id"
+            )
+            continue
+
+        item = inventory_by_id.get(submission_id)
+        if item is None:
+            errors.append(
+                f"FAIL: HIGH-risk submission '{submission_id}' ({system_name}) "
                 f"is missing from {inventory_path.name}"
             )
+            continue
+
+        linked_files = _extract_linked_files(item)
+        if not linked_files:
+            errors.append(
+                f"FAIL: HIGH-risk submission '{submission_id}' ({system_name}) "
+                f"has no linked assessment files in {inventory_path.name}"
+            )
+            continue
+
+        for rel_path in linked_files:
+            if not Path(rel_path).exists():
+                errors.append(
+                    f"FAIL: Linked assessment file '{rel_path}' for '{submission_id}' "
+                    f"({system_name}) does not exist"
+                )
 
     return errors
 

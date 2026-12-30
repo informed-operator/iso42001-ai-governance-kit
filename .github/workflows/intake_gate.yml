@@ -10,6 +10,7 @@ on:
       - "assessments/**"
       - "governance/**"
       - ".github/workflows/intake_gate.yml"
+      - "scripts/**"
   pull_request:
     paths:
       - "intake/**"
@@ -17,6 +18,7 @@ on:
       - "registry/**"
       - "assessments/**"
       - "governance/**"
+      - "scripts/**"
 
 jobs:
   validate-and-evaluate-intake:
